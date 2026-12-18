@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aggie Reg Bot · Setup Guide</title>
+<style>
+  @page { size: Letter; margin: 0.6in 0.65in; }
+  :root { --maroon: #500000; --muted: #5b5b66; --line: #d9d9df; --tip: #eef6ee; --warn: #fff6e0; --bad: #fdecec; }
+  * { box-sizing: border-box; }
+  body { font: 11pt/1.5 "Segoe UI", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; color: #1c1c22; margin: 0; }
+  h1 { color: var(--maroon); font-size: 28pt; margin: 0 0 4pt; }
+  h2 { color: var(--maroon); font-size: 17pt; margin: 22pt 0 6pt; border-bottom: 2px solid var(--maroon); padding-bottom: 3pt; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+  p, li { margin: 4pt 0; orphans: 3; widows: 3; }
+  ol, ul { padding-left: 20pt; }
+  li { break-inside: avoid; }
+  .sub { color: var(--muted); font-size: 13pt; margin-bottom: 18pt; }
+  .box { border-radius: 6px; padding: 9pt 12pt; margin: 10pt 0; break-inside: avoid; border: 1px solid var(--line); }
+  .box.tip { background: var(--tip); border-color: #b9dcb9; }
+  .box.warn { background: var(--warn); border-color: #ecd18f; }
+  .box.bad { background: var(--bad); border-color: #ecb5b5; }
+  .box b.t { display: block; margin-bottom: 2pt; }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 6px; display: block; }
+  figure.narrow img { width: 82%; margin: 0 auto; }
+  figcaption { color: var(--muted); font-size: 9.5pt; margin-top: 3pt; text-align: center; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 10.5pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 4pt 7pt; text-align: left; vertical-align: top; }
+  th { background: #f3f0f0; }
+  code, .key { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 10pt; background: #f1f1f4; padding: 0 4pt; border-radius: 3px; }
+  .btn { display: inline-block; border: 1px solid #9a9aa5; border-radius: 4px; padding: 0 5pt; font-size: 10pt; background: #f7f7f9; white-space: nowrap; }
+  .page { break-before: page; }
+  .toc li { margin: 2pt 0; }
+  .cover-steps { counter-reset: s; list-style: none; padding: 0; }
+  .cover-steps li { counter-increment: s; padding: 6pt 0 6pt 34pt; position: relative; border-bottom: 1px solid var(--line); }
+  .cover-steps li::before { content: counter(s); position: absolute; left: 0; top: 5pt; width: 22pt; height: 22pt; border-radius: 50%; background: var(--maroon); color: #fff; text-align: center; font-weight: 700; line-height: 22pt; }
+</style>
+</head>
+<body>
+
+<h1>Aggie Reg Bot</h1>
+<div class="sub">Setup guide for Windows · gets you into the classes and professors you want, the moment a seat opens</div>
+
+<p>Aggie Reg Bot watches Aggie Schedule Builder for you. When a seat opens in a section you want (a better professor,
+a class that was full, a time that fits better) it registers you right away, the same way the <b>Register</b> button does.
+If it has to drop something to make the switch, <b>it never drops anything unless the add works</b>. The one exception is a switch into
+a section at the <b>same time</b> as (or overlapping) the class it replaces: TAMU won't add a class that overlaps one you're still in, so the bot drops the
+old class first, adds the new one a moment later, and re-adds the old one right away if the add fails.</p>
+
+<h3>The whole thing in 6 steps</h3>
+<ol class="cover-steps">
+  <li><b>Download</b> <code>AggieRegBot.exe</code> and double-click it (Windows will ask if you trust it: page 2).</li>
+  <li><b>Sign in</b> to TAMU in the browser window it opens, with your NetID and Duo.</li>
+  <li><b>Pick your semester</b> and when your registration opens.</li>
+  <li><b>Add the classes you want</b> and rate the professors.</li>
+  <li><b>Turn on phone alerts</b> (optional, recommended) and click <span class="btn">Save</span>.</li>
+  <li><b>Leave your laptop on, plugged in, and open</b> until it's done.</li>
+</ol>
+
+<div class="box warn"><b class="t">Before you start</b>
+  You're responsible for what the bot does on your account, so check its plan on the dashboard before registration opens.
+  Automated registration may go against university rules; use it at your own risk.
+</div>
+
+<h3>What you need</h3>
+<ul>
+  <li>A Windows 10 or 11 computer (Mac and Linux: see the last page).</li>
+  <li>Microsoft Edge (every Windows computer has it) or Google Chrome. You don't have to use it as your normal browser.</li>
+  <li>Your NetID, password, and Duo on your phone.</li>
+  <li>Optional: the free <b>ntfy</b> app on your phone for alerts.</li>
+</ul>
+
+<h2 class="page">1. Download and start it</h2>
+<ol>
+  <li>Download <code>AggieRegBot.exe</code>.
+    <ul>
+      <li>If Edge says <i>"AggieRegBot.exe isn't commonly downloaded"</i>: click the <span class="btn">⋯</span> next to it →
+        <span class="btn">Keep</span> → <span class="btn">Show more</span> → <span class="btn">Keep anyway</span>.</li>
+      <li>If Chrome says <i>"Suspicious download blocked"</i> or similar: click <span class="btn">Keep</span> / <span class="btn">Download anyway</span>.</li>
+    </ul>
+  </li>
+  <li>Move it somewhere easy to find, like your Desktop. (It works from Downloads too.)</li>
+  <li><b>Double-click it.</b> Windows will probably show a blue box: <i>"Windows protected your PC"</i>.
+    Click <span class="btn">More info</span>, then <span class="btn">Run anyway</span>. This appears because the program isn't from the Microsoft Store; it only happens the first time.</li>
+  <li>A <b>black window</b> titled <i>"Aggie Reg Bot - keep this window open"</i> appears. <b>That window is the bot.</b>
+    Closing it stops the bot. You can minimize it.</li>
+  <li>Two more things open by themselves:
+    <ul>
+      <li>a <b>Setup page</b> in your normal browser (address <code>http://127.0.0.1:8390/setup</code>), and</li>
+      <li>a separate <b>sign-in browser window</b> (Edge or Chrome) on the TAMU sign-in page. The bot uses this window to talk to Schedule Builder as you.</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="box bad"><b class="t">Antivirus or "Windows Defender" deleted it or blocked it?</b>
+  Some antivirus programs flag new programs that aren't signed by a big company. If yours removed it, restore it from the antivirus'
+  quarantine / "Protection history" and choose <span class="btn">Allow</span>, or ask the person who gave it to you for help.
+</div>
+
+<h2>2. Sign in to TAMU</h2>
+<p>In the <b>sign-in browser window</b>: sign in with your NetID and password and approve Duo.</p>
+<ul>
+  <li>Tick <b>"Stay signed in"</b> / <b>"Don't show this again"</b> when Microsoft asks.</li>
+  <li>When Duo asks <b>"Is this your device?"</b> or offers <b>"Trust this browser"</b>, say <b>Yes</b>.</li>
+</ul>
+<p>Those two let the bot sign itself back in later without bothering you. Once you're in, the Setup page shows <span style="color:#2a7a2a">✓ Signed in</span>.
+<b>Keep the sign-in window open</b> (minimizing is fine).</p>
+<figure><img src="img/setup-signin.png" alt="Setup step 1 waiting for sign-in"><figcaption>Before you sign in. Can't find the window? Click "Show the sign-in window".</figcaption></figure>
+
+<h2>3. Pick your semester and start time</h2>
+<figure><img src="img/setup-term.png" alt="Semester and start time"><figcaption>Step 2 of the Setup page. Your current schedule shows underneath.</figcaption></figure>
+<ul>
+  <li><b>Semester</b>: the one you're registering for.</li>
+  <li><b>Start time</b>: if your registration time ticket hasn't opened yet, choose <i>"Start when my registration opens"</i>
+    and enter the exact date and time from Howdy. The bot waits, then starts 1 second early and keeps trying until TAMU lets you in.
+    If registration is already open for you, choose <i>"Start right away"</i>.</li>
+</ul>
+
+<h2>4. Add the classes you want</h2>
+<p>Click <span class="btn">+ Add a class</span>, type the course (like <code>CHEM 107</code>), and click <span class="btn">Look up</span>.
+The bot lists every professor teaching it this semester with how many seats are open right now. Give each professor a rating:</p>
+<table>
+  <tr><th style="width:18%">Rating</th><th>Meaning</th></tr>
+  <tr><td><b>Best</b></td><td>Who you want most.</td></tr>
+  <tr><td><b>Good</b></td><td>Better than OK.</td></tr>
+  <tr><td><b>OK</b></td><td>Fine if nothing better is open.</td></tr>
+  <tr><td><b>Never</b></td><td>Never put me in this professor's section.</td></tr>
+</table>
+<div class="box tip"><b class="t">How it decides</b>
+  <ul style="margin:0">
+    <li><b>Already in the class?</b> It switches you only to a section whose professor is rated <b>higher</b> than the one you have,
+      that has an open seat and fits the rest of your schedule. Same rating = it leaves you alone.</li>
+    <li><b>Not in the class yet?</b> It adds you to the best-rated open section that fits (anything except "Never").</li>
+    <li>It never moves you into an earlier class (before 9:00 AM) than you have now, unless you tick <i>"Allow sections that start before 09:00"</i>.</li>
+    <li>Classes higher in your list go first. Use <span class="btn">↑</span> <span class="btn">↓</span> to reorder.</li>
+  </ul>
+</div>
+<figure><img src="img/setup-goal1.png" alt="Class card for CHEM 107"><figcaption>Example: in CHEM 107 with Nguyen (OK), wants Whitfield (Best), never Kowalski. The lab moves along if it has to.</figcaption></figure>
+
+<h3>Extra options on each class</h3>
+<table>
+  <tr><th style="width:32%">Option</th><th>When to use it</th></tr>
+  <tr><td>Professors not listed here</td><td>Professors added later, or sections that say "Not Assigned"/TBA. <b>OK</b> lets the bot take them, <b>Never</b> doesn't.</td></tr>
+  <tr><td>Sections: tick any you never want</td><td>Open the list and tick <b>skip</b> on sections you can't take (wrong major, bad time, other campus).</td></tr>
+  <tr><td>Lab that must go with it</td><td>For classes with a separate lab you must take together, like <code>CHEM 117</code> for <code>CHEM 107</code>.
+    The bot keeps your lab if it still fits, or switches it in the same request.</td></tr>
+  <tr><td>To make room, drop …</td><td>Shown when you're not in the class yet: pick a class to drop <b>only if the add works</b> (for example to stay under your hour limit).</td></tr>
+  <tr><td>Swap it in the same time slot</td><td>Shown after you pick a class to drop: replace that class with this one <b>at the same days and times</b>
+    (for example, trade HIST 105 MWF 10:20 for POLS 206 MWF 10:20). The bot only takes sections that meet exactly when the dropped class does,
+    and the card lists which ones qualify.</td></tr>
+  <tr><td>Cross-listed classes</td><td>Type both, like <code>ENGR 216, PHYS 216</code>: they count as one class.</td></tr>
+  <tr><td>Allow Honors sections</td><td>Off by default, since Honors sections need Honors standing.</td></tr>
+</table>
+<figure class="narrow"><img src="img/setup-goal2.png" alt="Class card for HIST 105 with a drop"><figcaption>Example: not in HIST 105 yet; drop POLS 206 to make room, only if HIST 105 works.</figcaption></figure>
+
+<h2>5. Phone alerts and the hour limit</h2>
+<figure><img src="img/setup-alerts.png" alt="Phone alerts"></figure>
+<ol>
+  <li>Install <b>ntfy</b> from the App Store or Google Play (free, no account).</li>
+  <li>On the Setup page click <span class="btn">Make one</span> to create your private topic.</li>
+  <li>In the ntfy app tap <span class="btn">+</span>, type that exact topic, and subscribe.</li>
+  <li>Click <span class="btn">Send a test</span>. Your phone should buzz. On iPhone, allow notifications for ntfy when asked.</li>
+</ol>
+<p>You'll get an alert when it tries a switch, when it registers you, and if you need to sign in again.</p>
+<figure><img src="img/setup-hours.png" alt="Credit-hour limit"></figure>
+<p><b>Credit-hour limit</b>: if an add fails because you'd go over your hour limit, the bot can retry once and also drop a class you tick here.
+Leave everything unticked if you never want that.</p>
+
+<h3>Save</h3>
+<p>Click the big <span class="btn">Save</span> at the bottom. The bot checks your classes with Schedule Builder first; if something's wrong
+(a typo in a course, a missing time) the message next to the button tells you what. When it says <i>"Saved"</i>, it's running with your choices.</p>
+
+<h2 class="page">6. The dashboard</h2>
+<p>Open it from the Setup page, or type <code>http://127.0.0.1:8390</code> in any browser while the bot runs.</p>
+<figure><img src="img/dashboard.png" alt="Dashboard"></figure>
+<table>
+  <tr><th style="width:26%">Part</th><th>What it tells you</th></tr>
+  <tr><td>Top bar</td><td><b>RUNNING</b> or <b>PAUSED</b>, what it's doing, and a countdown to your registration time.</td></tr>
+  <tr><td>Next action</td><td>Exactly what it will register next (adds and drops). <b>Check this before registration opens.</b></td></tr>
+  <tr><td>Watched sections</td><td>Every section it might take, with live open seats and your rating ("score").</td></tr>
+  <tr><td>Registration attempts</td><td>Every try, and TAMU's answer (e.g. "Closed section", "Time conflict").</td></tr>
+  <tr><td><span class="btn">Pause</span> / <span class="btn">Resume</span></td><td>Pause stops all registering until you resume.</td></tr>
+  <tr><td><span class="btn">Turn on pop-up alerts</span></td><td>Click it and allow notifications: this tab then pops up and beeps when something happens. Keep the tab open.</td></tr>
+</table>
+
+<h2>7. Registration day checklist</h2>
+<div class="box warn"><b class="t">The bot only works while your computer is on and awake.</b>
+It stops Windows from going to sleep by itself, but <b>closing a laptop lid still puts it to sleep</b>.</div>
+<ol>
+  <li><b>Plug in</b> your laptop.</li>
+  <li><b>Lid</b>: keep it open, or set closing it to do nothing: Start → type <i>"lid"</i> → <i>"Change what closing the lid does"</i> →
+    <i>When I close the lid</i>, <i>Plugged in</i>: <b>Do nothing</b> → <span class="btn">Save changes</span>.</li>
+  <li><b>Windows Update</b>: Settings → Windows Update → <span class="btn">Pause updates</span>, so it can't restart overnight.</li>
+  <li><b>The night before</b>: start the bot, check the dashboard says <i>"waiting for the registration window"</i>, TAMU <i>signed in</i>,
+    and the <b>Next action</b> is what you want. Send a test alert.</li>
+  <li><b>Wi-Fi</b>: stay on a reliable network (TAMU WiFi or home), not a hotspot that sleeps.</li>
+  <li>Leave the black window and the sign-in window open. Don't sign out of TAMU in that window.</li>
+</ol>
+
+<h3>Stopping and starting again</h3>
+<p>Close the black window to stop. Double-click <code>AggieRegBot.exe</code> to start again: your settings and sign-in are remembered.
+Double-clicking it while it's already running just reopens the dashboard.</p>
+
+<h2 class="page">8. If something goes wrong</h2>
+<table>
+  <tr><th style="width:36%">What you see</th><th>What to do</th></tr>
+  <tr><td>Alert or dashboard says <b>SIGN IN NEEDED</b></td><td>Your TAMU sign-in expired. Click <span class="btn">Show the sign-in window</span>, sign in with Duo. The bot continues by itself.</td></tr>
+  <tr><td>"No Microsoft Edge, Google Chrome, or Brave found"</td><td>Install Google Chrome, then start the bot again.</td></tr>
+  <tr><td>The black window shows a message and <i>"Press Enter to close this window"</i></td><td>Read the message: it says what went wrong. Press Enter, fix it, start again.</td></tr>
+  <tr><td>The dashboard or Setup page doesn't open</td><td>Type <code>http://127.0.0.1:8390</code> into any browser's address bar. If it still doesn't load, the black window isn't running: start the bot.</td></tr>
+  <tr><td>"… has no sections in …"</td><td>Check the course number and the semester.</td></tr>
+  <tr><td>It never switches me</td><td>It only switches to a <b>higher</b>-rated professor with an <b>open seat</b> that <b>fits</b> your schedule and isn't earlier than 9 AM (unless allowed).
+    The Watched sections table shows seats and ratings; Registration attempts shows TAMU's reason when a try fails.</td></tr>
+  <tr><td>"Operation Failed - … hours"</td><td>You'd go over your credit-hour limit. Add a drop in step 5 of Setup, or ask your advisor for an overload.</td></tr>
+  <tr><td>Attempt says <i>"re-added …; your schedule is unchanged"</i></td><td>It dropped your old class to switch into one at the same time, the add failed (usually the seat was taken), so it took the old class back. It tries again when a seat opens.</td></tr>
+  <tr><td>Alert <b>"LOST A CLASS"</b></td><td>Rare: during a same-time switch the add failed and someone took your old seat before the bot could re-add it. Register for it (or another section) in Schedule Builder right away.</td></tr>
+  <tr><td>"Restriction" / "Prerequisite" errors</td><td>You can't take that section (major, classification, prerequisite). The bot stops trying it; tick <b>skip</b> on it in Setup.</td></tr>
+  <tr><td>"You have no Registration Time Ticket"</td><td>Normal before your time: it keeps retrying. If it continues long after, check the start time you entered.</td></tr>
+</table>
+
+<h3>Where its files are / removing it</h3>
+<p>Settings, the log, and the sign-in browser's data are in <code>%LOCALAPPDATA%\AggieRegBot</code>
+(paste that into the File Explorer address bar). To remove everything: close the bot, delete that folder and <code>AggieRegBot.exe</code>.
+<code>bot.log</code> in that folder is the full history if someone helps you troubleshoot.</p>
+
+<h3>Privacy</h3>
+<p>The bot runs only on your computer. Your password is typed into the real TAMU sign-in page and never seen or saved by the bot.
+The only thing that leaves your computer besides your normal Schedule Builder traffic is the alert text sent to ntfy, if you turned that on.</p>
+
+<h2>Mac and Linux</h2>
+<p>Download <code>AggieRegBot-mac</code> (Apple Silicon Macs) or <code>AggieRegBot-linux</code>, then in Terminal:</p>
+<p><code>chmod +x ~/Downloads/AggieRegBot-mac</code><br>
+<code>xattr -d com.apple.quarantine ~/Downloads/AggieRegBot-mac</code> &nbsp;(Mac only, lets it run)<br>
+<code>codesign --force --sign - ~/Downloads/AggieRegBot-mac</code> &nbsp;(Mac only)<br>
+<code>~/Downloads/AggieRegBot-mac</code></p>
+<p>Keep the Terminal window open. It needs Chrome, Edge, or Brave installed. Everything else works the same; files live in
+<code>~/Library/Application Support/AggieRegBot</code> (Mac) or <code>~/.local/share/aggie-reg-bot</code> (Linux).</p>
+
+</body>
+</html>

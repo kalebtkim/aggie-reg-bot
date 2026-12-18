@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aggie Reg Bot</title>
+<style>
+  :root {
+    --bg: #111318; --surface: #1a1c22; --surface2: #23262e; --border: #2e323c;
+    --fg: #e3e2e9; --muted: #8f909a; --accent: #b9c3ff; --ok: #9ed39a; --warn: #f2c46d; --err: #ffb4ab;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.45 ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 1; }
+  h1 { font-size: 15px; font-weight: 500; margin: 0; }
+  h2 { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; }
+  .pill { padding: 3px 10px; font-weight: 600; border: 1px solid currentColor; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); } .muted { color: var(--muted); } .accent { color: var(--accent); }
+  .spacer { flex: 1; }
+  #countdown { font-size: 20px; font-weight: 200; }
+  main { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; padding: 16px 20px 24px; }
+  section { background: var(--surface); border: 1px solid var(--border); padding: 14px; min-width: 0; }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+  @media (max-width: 1100px) { .c3, .c4 { grid-column: span 6; } .c6, .c8 { grid-column: span 12; } }
+  .big { font-size: 16px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+  button { font: inherit; background: var(--surface2); color: var(--fg); border: 1px solid var(--border); padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.danger:hover { border-color: var(--err); color: var(--err); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--border); padding: 4px 8px 4px 0; white-space: nowrap; }
+  td { padding: 3px 8px 3px 0; border-bottom: 1px solid #1f2229; vertical-align: top; }
+  tr.enrolled td { background: #1d2333; }
+  .tag { font-size: 11px; padding: 0 6px; border: 1px solid var(--accent); color: var(--accent); margin-left: 6px; }
+  #log { height: 340px; overflow: auto; background: #0c0d11; border: 1px solid var(--border); padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .l-err { color: var(--err); } .l-ok { color: var(--ok); } .l-plan { color: var(--accent); } .l-warn { color: var(--warn); }
+  .tools { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+  input[type=text] { font: inherit; background: var(--surface2); color: var(--fg); border: 1px solid var(--border); padding: 3px 8px; }
+  label { color: var(--muted); cursor: pointer; }
+  select, option { font: inherit; background: var(--surface2); color: var(--fg); border: 1px solid var(--border); }
+  .plan-box { border-left: 3px solid var(--accent); padding: 6px 10px; background: var(--surface2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aggie Reg Bot</h1>
+  <span id="state-pill" class="pill muted">…</span>
+  <span id="phase" class="muted"></span>
+  <span class="spacer"></span>
+  <span class="muted" id="countdown-label">registration opens in</span>
+  <span id="countdown">--:--:--</span>
+  <button id="alerts-btn">Turn on pop-up alerts</button>
+  <a href="/setup" style="color:var(--accent)">Setup</a>
+</header>
+<main>
+  <section class="c3">
+    <h2>Bot</h2>
+    <dl class="kv" id="svc"></dl>
+    <div class="row">
+      <button data-act="resume">Resume</button>
+      <button data-act="pause" class="danger">Pause</button>
+    </div>
+    <p class="muted">To quit, close the Aggie Reg Bot window.</p>
+  </section>
+  <section class="c3">
+    <h2>Sign-in &amp; browser</h2>
+    <dl class="kv" id="health"></dl>
+    <div class="row" id="signin-row" hidden><button id="show-browser">Show the sign-in window</button></div>
+  </section>
+  <section class="c6">
+    <h2 id="plan-title">Next action</h2>
+    <div id="plan"></div>
+  </section>
+
+  <section class="c4">
+    <h2>Your schedule</h2>
+    <table><thead><tr><th>Course</th><th>Sec</th><th>Instructor</th><th>Times</th></tr></thead><tbody id="schedule"></tbody></table>
+    <p class="muted" id="hours"></p>
+  </section>
+  <section class="c8">
+    <div class="tools">
+      <h2 style="margin:0">Watched sections</h2>
+      <span class="spacer"></span>
+      <label><input type="checkbox" id="open-only"> open seats only</label>
+      <select id="course-filter"><option value="">all courses</option></select>
+    </div>
+    <div style="max-height:360px;overflow:auto">
+      <table><thead><tr><th>Course</th><th>Sec</th><th>CRN</th><th>Instructor</th><th>Times</th><th>Open</th><th>Score</th></tr></thead><tbody id="watched"></tbody></table>
+    </div>
+    <p class="muted" id="watched-meta"></p>
+  </section>
+
+  <section class="c12">
+    <h2>Registration attempts</h2>
+    <table><thead><tr><th>Time</th><th>Result</th><th>Plan</th><th>Adds / drops</th><th>Server response</th></tr></thead><tbody id="attempts"></tbody></table>
+  </section>
+
+  <section class="c12">
+    <div class="tools">
+      <h2 style="margin:0">Live log</h2>
+      <span class="spacer"></span>
+      <input type="text" id="log-filter" placeholder="filter…">
+      <label><input type="checkbox" id="follow" checked> follow</label>
+    </div>
+    <pre id="log"></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ago = iso => {
+  if (!iso) return "never";
+  const s = Math.round((Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ago`;
+};
+const clock = iso => iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) : "—";
+const kv = pairs => pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("");
+const PHASE = {
+  starting: "starting up",
+  login: "waiting for you to sign in to TAMU in the bot's browser window",
+  setup: "not set up yet: open Setup",
+  waiting: "waiting for the registration window · checks your login every 5 min",
+  armed: "armed · fires the moment the window opens",
+  polling: "watching seats and registering",
+};
+let state = null;
+
+function render(st) {
+  state = st;
+  if (!st.configured && st.status.phase === "setup" && !sessionStorage.getItem("setup-redirected")) {
+    sessionStorage.setItem("setup-redirected", "1");
+    location.href = "/setup";
+    return;
+  }
+  const status = st.status, cfg = st.config || {};
+  checkAlerts(status.alerts || []);
+  const pill = $("state-pill");
+  pill.textContent = st.paused ? "PAUSED" : "RUNNING";
+  pill.className = "pill " + (st.paused ? "warn" : "ok");
+
+  const stale = !st.paused && status.phase === "polling" && (Date.now() - new Date(status.updatedAt)) > 90e3;
+  let phase = st.paused ? "paused — nothing is being registered until you resume" : PHASE[status.phase] || status.phase;
+  if (!st.paused && status.phase === "polling") {
+    const fast = cfg.startAt && Date.now() >= new Date(cfg.startAt) && Date.now() - new Date(cfg.startAt) < 15 * 60e3;
+    phase = `watching seats every ${fast ? 3 : cfg.pollSec}s and registering`;
+  }
+  $("phase").innerHTML = esc(phase) + (stale ? ` <span class="warn">· status is stale (last update ${ago(status.updatedAt)})</span>` : "");
+
+  $("svc").innerHTML = kv([
+    ["state", st.paused ? `<span class="warn">paused</span>` : `<span class="ok">running</span>`],
+    ["since", esc(new Date(status.startedAt).toLocaleString())],
+    ["pid", esc(status.pid)],
+  ]);
+
+  const sess = status?.session;
+  $("signin-row").hidden = !!sess?.ok;
+  $("health").innerHTML = kv([
+    ["browser", st.browser ? `<span class="ok">open</span>` : `<span class="err">not open</span> <span class="muted">(the bot reopens it)</span>`],
+    ["TAMU", sess ? (sess.ok ? `<span class="ok">signed in</span> <span class="muted">· checked ${ago(sess.at)}</span>` : `<span class="err">SIGN IN NEEDED</span> <span class="muted">· ${ago(sess.at)}</span>`) : "—"],
+    ["last poll", status?.lastPollAt ? ago(status.lastPollAt) : "—"],
+    ["seat data", status?.snapshotAt ? ago(status.snapshotAt) : "—"],
+    ["last error", status?.lastError ? `<span class="err">${esc(status.lastError.message).slice(0, 160)}</span> <span class="muted">${ago(status.lastError.at)}</span>` : `<span class="muted">none</span>`],
+    ["alerts", cfg.ntfyTopic ? `ntfy <span class="accent">${esc(cfg.ntfyTopic)}</span>` : `<span class="muted">desktop only (no ntfyTopic)</span>`],
+  ]);
+
+  const before = status && status.phase !== "polling";
+  $("plan-title").textContent = before ? "At the window it will" : "Next action";
+  const p = status?.plan;
+  const backoff = status?.backoffUntil && new Date(status.backoffUntil) > Date.now();
+  $("plan").innerHTML = p
+    ? `<div class="plan-box"><div class="big">${esc(p.why)}</div>
+       <div class="row"><span>add <span class="ok">${esc(p.adds.join(", "))}</span></span><span>drop <span class="err">${esc(p.drops.join(", ") || "—")}</span></span>
+       <span class="muted">${(p.dropFirst || []).length
+         ? `${esc(p.dropFirst.join(", "))} meets at the same time as the new class, so it's dropped first, then the add goes in; if the add fails, it re-adds ${esc(p.dropFirst.join(", "))} right away`
+         : "drops only happen if every add succeeds"}</span></div></div>
+       ${backoff ? `<p class="warn">Last try failed; retrying this plan after ${clock(status.backoffUntil)}.</p>` : ""}`
+    : status.snapshotAt ? `<p class="muted">Nothing to do right now: no open section beats what you have. Watching ${esc((cfg.watching || []).join(", "))}.</p>` : `<p class="muted">No data yet.</p>`;
+  const hoursRule = (cfg.dropOnMaxHoursError || []).length ? `On an hours-limit error it may drop: ${cfg.dropOnMaxHoursError.join(", ")}.` : "It never drops a class just to get under the hours limit.";
+  const opens = cfg.startAt ? ` Opens ${new Date(cfg.startAt).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} ·` : "";
+  $("plan").innerHTML += `<p class="muted">${esc(hoursRule)}${esc(opens)} ${esc(cfg.term || "")}</p>`;
+
+  const sched = status?.schedule || [];
+  $("schedule").innerHTML = sched.map(s => `<tr><td>${esc(s.course)}</td><td>${esc(s.sec)}</td><td>${esc(s.instr)}</td><td class="muted">${esc(s.meets)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">—</td></tr>`;
+  $("hours").textContent = sched.length ? `${sched.reduce((a, s) => a + (+s.credits || 0), 0)} credit hours` : "";
+
+  const watched = status?.watched || [];
+  const sel = $("course-filter");
+  const courses = [...new Set(watched.map(w => w.course))].sort();
+  if (sel.options.length - 1 !== courses.length) {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">all courses</option>` + courses.map(c => `<option>${esc(c)}</option>`).join("");
+    sel.value = cur;
+  }
+  renderWatched();
+  $("watched-meta").textContent = status?.snapshotAt ? `${watched.length} sections · seat counts from ${ago(status.snapshotAt)} · score = how much the bot prefers it` : "";
+
+  const att = status?.attempts || [];
+  $("attempts").innerHTML = att.map(a => `<tr><td>${clock(a.at)}</td><td class="${a.ok ? "ok" : "err"}">${a.ok ? "REGISTERED" : "failed"}</td><td>${esc(a.why)}</td>
+    <td>+${esc(a.adds.join(","))} ${a.drops.length ? "−" + esc(a.drops.join(",")) : ""}</td><td class="muted" style="white-space:pre-wrap">${esc(a.result)}</td></tr>`).join("")
+    || `<tr><td colspan="5" class="muted">No attempts yet${status?.phase === "polling" ? "" : " · the first one fires when the window opens"}.</td></tr>`;
+}
+
+function renderWatched() {
+  const watched = state?.status?.watched || [];
+  const openOnly = $("open-only").checked, course = $("course-filter").value;
+  const rows = watched
+    .filter(w => (!openOnly || w.open > 0 || w.enrolled) && (!course || w.course === course))
+    .sort((a, b) => a.course.localeCompare(b.course) || (b.score ?? 0) - (a.score ?? 0) || b.open - a.open);
+  $("watched").innerHTML = rows.map(w => `<tr class="${w.enrolled ? "enrolled" : ""}"><td>${esc(w.course)}${w.enrolled ? '<span class="tag">yours</span>' : ""}</td><td>${esc(w.sec)}</td><td class="muted">${esc(w.crn)}</td>
+    <td>${esc(w.instr) || '<span class="muted">TBA</span>'}</td><td class="muted">${esc(w.meets)}</td>
+    <td class="${w.open > 0 ? "ok" : "err"}">${w.open}</td><td class="muted">${w.score ?? ""}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">—</td></tr>`;
+}
+
+function tickCountdown() {
+  const start = state?.config?.startAt && new Date(state.config.startAt);
+  $("countdown-label").hidden = $("countdown").hidden = !start;
+  if (!start) return;
+  let ms = start - Date.now();
+  if (ms <= 0) { $("countdown-label").textContent = "window opened"; ms = -ms; }
+  const s = Math.floor(ms / 1000);
+  $("countdown").textContent = `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+let logLines = [];
+function renderLog() {
+  const f = $("log-filter").value.toLowerCase();
+  const el = $("log");
+  el.innerHTML = logLines.filter(l => !f || l.toLowerCase().includes(f)).map(l => {
+    const cls = /ERROR|failed|LOGIN NEEDED/.test(l) ? "l-err" : /REGISTERED|window reached/.test(l) ? "l-ok" : /PLAN|REGISTER /.test(l) ? "l-plan" : /NOTIFY|retry|max-hours/.test(l) ? "l-warn" : "";
+    return `<span class="${cls}">${esc(l)}</span>`;
+  }).join("\n");
+  if ($("follow").checked) el.scrollTop = el.scrollHeight;
+}
+
+async function refresh() {
+  try {
+    const [st, log] = await Promise.all([fetch("/api/state").then(r => r.json()), fetch("/api/log?n=400").then(r => r.json())]);
+    render(st);
+    if (log.join("\n") !== logLines.join("\n")) { logLines = log; renderLog(); }
+  } catch (e) {
+    $("state-pill").textContent = "DASHBOARD OFFLINE"; $("state-pill").className = "pill err";
+  }
+}
+
+document.querySelectorAll("button[data-act]").forEach(b => b.addEventListener("click", async () => {
+  const act = b.dataset.act;
+  if (act === "pause" && !confirm("Pause the bot? Nothing will be registered until you resume.")) return;
+  b.disabled = true;
+  const r = await fetch(`/api/${act}`, { method: "POST", headers: { "X-Dashboard": "1" } }).then(r => r.json()).catch(e => ({ ok: false, error: String(e) }));
+  b.disabled = false;
+  if (!r.ok) alert(`${act} failed: ${r.error}`);
+  refresh();
+}));
+$("show-browser").onclick = () => fetch("/api/show-browser", { method: "POST", headers: { "X-Dashboard": "1" } });
+
+// Pop-up + sound alerts from this tab (the only desktop alerts on Windows). Shows alerts newer than page load.
+let seenAlert = null, audio = null;
+function checkAlerts(alerts) {
+  const newest = alerts[0]?.id ?? 0;
+  if (seenAlert === null) { seenAlert = newest; return; }
+  for (const a of alerts.filter(a => a.id > seenAlert).reverse()) {
+    if ("Notification" in window && Notification.permission === "granted") new Notification(a.title, { body: a.body, requireInteraction: a.urgent });
+    if (audio && a.urgent) beep();
+  }
+  seenAlert = Math.max(seenAlert, newest);
+}
+function beep() {
+  for (const [t, f] of [[0, 880], [0.25, 1320], [0.5, 880]]) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; g.gain.value = 0.2;
+    o.connect(g).connect(audio.destination);
+    o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.18);
+  }
+}
+function alertsLabel() {
+  const on = audio && (!("Notification" in window) || Notification.permission === "granted");
+  $("alerts-btn").textContent = on ? "Pop-up alerts on ✓" : "Turn on pop-up alerts";
+}
+$("alerts-btn").onclick = async () => {
+  audio = audio || new AudioContext();
+  await audio.resume();
+  if ("Notification" in window && Notification.permission !== "granted") await Notification.requestPermission();
+  beep();
+  alertsLabel();
+};
+alertsLabel();
+$("open-only").addEventListener("change", renderWatched);
+$("course-filter").addEventListener("change", renderWatched);
+$("log-filter").addEventListener("input", renderLog);
+
+refresh();
+setInterval(refresh, 2000);
+setInterval(tickCountdown, 250);
+</script>
+</body>
+</html>

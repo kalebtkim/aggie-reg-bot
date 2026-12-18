@@ -1,0 +1,5 @@
+config.json
+bot.log
+browser-profile/
+node_modules/
+dist/

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aggie Reg Bot · Setup</title>
+<style>
+  :root {
+    --bg: #111318; --surface: #1a1c22; --surface2: #23262e; --border: #2e323c;
+    --fg: #e3e2e9; --muted: #9a9ba6; --accent: #b9c3ff; --ok: #9ed39a; --warn: #f2c46d; --err: #ffb4ab; --maroon: #8c2b3a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 18px; font-weight: 600; margin: 0; }
+  header a { color: var(--accent); }
+  .spacer { flex: 1; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 24px 120px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; }
+  section.off { opacity: .45; pointer-events: none; }
+  h2 { font-size: 17px; margin: 0 0 4px; display: flex; gap: 10px; align-items: center; }
+  h2 .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--maroon); color: #fff; font-size: 14px; }
+  .help { color: var(--muted); margin: 2px 0 12px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); } .muted { color: var(--muted); }
+  label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+  input[type=text], input[type=number], input[type=datetime-local], input[type=time], select {
+    font: inherit; background: var(--surface2); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px;
+  }
+  input[type=text]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button { font: inherit; background: var(--surface2); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--maroon); border-color: var(--maroon); color: #fff; font-weight: 600; padding: 10px 26px; font-size: 16px; }
+  button.small { padding: 2px 10px; font-size: 13px; }
+  button.danger:hover { border-color: var(--err); color: var(--err); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .stack { display: grid; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 14px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--border); padding: 4px 8px 4px 0; }
+  td { padding: 4px 8px 4px 0; border-bottom: 1px solid #1f2229; }
+  tr.mine td { background: #1d2333; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 12px 0; background: #16181d; }
+  .card-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .card-head .prio { color: var(--muted); font-size: 13px; }
+  .tag { font-size: 12px; padding: 0 6px; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; margin-left: 6px; }
+  details summary { cursor: pointer; color: var(--accent); margin: 6px 0; }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 24px; display: flex; gap: 16px; align-items: center; justify-content: center; z-index: 2; }
+  #save-msg { max-width: 640px; }
+  .banner { padding: 10px 14px; border-radius: 6px; margin: 8px 0; border: 1px solid; }
+  .banner.err { border-color: var(--err); } .banner.ok { border-color: var(--ok); } .banner.warn { border-color: var(--warn); }
+  code { background: var(--surface2); padding: 1px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aggie Reg Bot · Setup</h1>
+  <span class="spacer"></span>
+  <a href="/">Open the dashboard →</a>
+</header>
+<main>
+  <div id="config-error"></div>
+
+  <section id="s-signin">
+    <h2><span class="n">1</span> Sign in to TAMU</h2>
+    <div id="signin"></div>
+  </section>
+
+  <section id="s-term" class="off">
+    <h2><span class="n">2</span> Semester and start time</h2>
+    <p class="help">Pick the semester you're registering for, and when your registration time ticket opens (it's in Howdy).</p>
+    <div class="row"><label>Semester <select id="term"></select></label></div>
+    <div class="stack" style="margin-top:10px">
+      <label><input type="radio" name="when" value="now"> Start right away (registration is already open for me)</label>
+      <label><input type="radio" name="when" value="at"> Start when my registration opens:
+        <input type="datetime-local" id="start-at" step="1"></label>
+    </div>
+    <p class="help">Before that time the bot only checks that you're still signed in. It starts 1 second early and keeps trying until TAMU lets you in.</p>
+    <h3 style="font-size:15px;margin:16px 0 4px">Your current schedule</h3>
+    <div id="schedule"><p class="muted">—</p></div>
+  </section>
+
+  <section id="s-goals" class="off">
+    <h2><span class="n">3</span> Classes you want</h2>
+    <p class="help">
+      Add each class you want to get into or switch sections in. Rate the professors: the bot only moves you to an open section
+      whose professor is rated <b>higher</b> than the one you have, that fits the rest of your schedule. If you aren't in the class yet,
+      it takes any open section you didn't rate "Never". Classes higher in the list go first.
+    </p>
+    <div id="goals"></div>
+    <button id="add-goal">+ Add a class</button>
+  </section>
+
+  <section id="s-alerts" class="off">
+    <h2><span class="n">4</span> Alerts on your phone (recommended)</h2>
+    <p class="help">
+      Get a notification when the bot registers you or needs you to sign in again. Install the free <b>ntfy</b> app
+      (App Store / Google Play), tap <b>+</b>, and subscribe to the topic below. Anyone who knows the topic can read your alerts,
+      so use the random one.
+    </p>
+    <div class="row">
+      <label>Topic <input type="text" id="ntfy" size="34" placeholder="click Make one"></label>
+      <button id="ntfy-gen">Make one</button>
+      <button id="ntfy-test">Send a test</button>
+      <span id="ntfy-msg"></span>
+    </div>
+  </section>
+
+  <section id="s-hours" class="off">
+    <h2><span class="n">5</span> Credit-hour limit</h2>
+    <p class="help">If adding a class fails because you'd go over your hour limit, the bot can retry once and also drop one of these. Leave all unchecked to never drop a class for this.</p>
+    <div id="hours"><p class="muted">—</p></div>
+  </section>
+
+  <section id="s-adv" class="off">
+    <details>
+      <summary>Advanced settings</summary>
+      <div class="row"><label>Minutes required between classes <input type="number" id="buffer" min="0" max="60" style="width:80px"></label></div>
+      <div class="row"><label>"Early" classes start before <input type="time" id="early"></label></div>
+      <div class="row"><label>Seconds between seat checks <input type="number" id="poll" min="3" max="600" style="width:80px"></label>
+        <span class="muted">(it checks every 3 s for the first 15 minutes after registration opens)</span></div>
+    </details>
+  </section>
+</main>
+
+<div class="savebar">
+  <span id="save-msg" class="muted">Changes take effect when you save.</span>
+  <button class="primary" id="save">Save</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const api = async (path, body) => {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "X-Dashboard": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: `The bot answered ${r.status}. Is it still running?` }));
+  if (!r.ok || j.error) throw new Error(j.error || `error ${r.status}`);
+  return j;
+};
+const RATINGS = [["3", "Best"], ["2", "Good"], ["1", "OK"], ["never", "Never"]];
+const ratingOf = v => (v === false ? "never" : v == null ? null : String(Math.max(1, Math.min(3, Math.round(v)))));
+const ratingValue = r => (r === "never" ? false : Number(r));
+
+let cfg = null;          // config as loaded
+let terms = null;        // [{id, code}]
+let schedule = [];       // enrolled sections in the chosen term
+let goals = [];          // [{course, prefer, others, coreq, replaces, sameTime, allowEarlier, honors, lookup, lookupError, loading}]
+let skip = new Set();    // CRNs never to take
+let signedIn = false;
+let loaded = false;
+
+// ---------- step 1: sign-in ----------
+async function pollState() {
+  let st;
+  try { st = await api("/api/state"); } catch {
+    $("signin").innerHTML = `<div class="banner err">Can't reach the bot. Is its window still open? Start AggieRegBot again, then reload this page.</div>`;
+    return;
+  }
+  $("config-error").innerHTML = st.configError ? `<div class="banner warn">${esc(st.configError)}</div>` : "";
+  const err = st.status?.lastError?.message;
+  if (st.signedIn) {
+    $("signin").innerHTML = `<p class="ok">✓ Signed in. Keep the bot's browser window open (you can minimize it).</p>`;
+  } else {
+    $("signin").innerHTML = `
+      <p class="help">A separate browser window opened at the TAMU sign-in page. Sign in with your NetID and approve Duo.
+      Tick <b>"Stay signed in"</b> and Duo's <b>"Yes, this is my device"/"Trust this browser"</b> so the bot can sign itself back in later.</p>
+      ${err ? `<div class="banner err">${esc(err)}</div>` : ""}
+      <div class="row"><button id="show-browser">Show the sign-in window</button> <span class="muted">Waiting for you to sign in… this page updates by itself.</span></div>`;
+    $("show-browser").onclick = () => api("/api/show-browser", {}).catch(e => alert(e.message));
+  }
+  if (st.signedIn && !signedIn) { signedIn = true; await loadAll(); }
+}
+
+// ---------- loading ----------
+async function loadAll() {
+  const j = await api("/api/config");
+  cfg = j.config; terms = j.terms || [];
+  skip = new Set(cfg.excludeCrns || []);
+  const sel = $("term");
+  // Newest College Station terms first, then the rest.
+  const sorted = [...terms].sort((a, b) => (/College Station/.test(b.id) - /College Station/.test(a.id)) || String(b.code).localeCompare(String(a.code)));
+  sel.innerHTML = sorted.map(t => `<option value="${esc(t.id)}">${esc(t.id)}</option>`).join("");
+  sel.value = cfg.term && terms.some(t => t.id === cfg.term) ? cfg.term : sorted[0]?.id ?? "";
+  document.querySelector(`input[name=when][value=${cfg.startAt ? "at" : "now"}]`).checked = true;
+  if (cfg.startAt) {
+    const d = new Date(cfg.startAt), p = n => String(n).padStart(2, "0");
+    $("start-at").value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+  $("ntfy").value = cfg.ntfyTopic || "";
+  $("buffer").value = cfg.bufferMin; $("early").value = cfg.earlyBefore; $("poll").value = cfg.pollSec;
+  goals = (cfg.goals || []).map(g => ({ ...g, course: Array.isArray(g.course) ? g.course.join(", ") : g.course }));
+  for (const id of ["s-term", "s-goals", "s-alerts", "s-hours", "s-adv"]) $(id).classList.remove("off");
+  loaded = true;
+  await termChanged();
+}
+
+async function termChanged() {
+  $("schedule").innerHTML = `<p class="muted">Loading your schedule…</p>`;
+  try {
+    schedule = await api(`/api/schedule?term=${encodeURIComponent($("term").value)}`);
+    $("schedule").innerHTML = schedule.length
+      ? `<table><tr><th>Class</th><th>Section</th><th>CRN</th><th>Professor</th><th>Times</th></tr>${schedule.map(s => `<tr><td>${esc(s.course)}</td><td>${esc(s.sec)}</td><td class="muted">${esc(s.crn)}</td><td>${esc(s.instr) || "TBA"}</td><td class="muted">${esc(s.meets)}</td></tr>`).join("")}</table>
+         <p class="muted">${schedule.reduce((a, s) => a + (+s.credits || 0), 0)} credit hours</p>`
+      : `<p class="muted">You aren't registered for anything in this semester yet.</p>`;
+  } catch (e) {
+    schedule = [];
+    $("schedule").innerHTML = `<div class="banner err">${esc(e.message)}</div>`;
+  }
+  renderHours();
+  for (const g of goals) g.lookup = null;
+  renderGoals();
+  await Promise.all(goals.map((g, i) => g.course && lookup(i)));
+}
+
+function renderHours() {
+  const chosen = new Set(cfg.dropOnMaxHoursError || []);
+  $("hours").innerHTML = schedule.length
+    ? schedule.map(s => `<div><label><input type="checkbox" class="hours-drop" value="${esc(s.crn)}" ${chosen.has(s.crn) ? "checked" : ""}> ${esc(s.course)}-${esc(s.sec)} ${esc(s.instr)} <span class="muted">(CRN ${esc(s.crn)}, ${esc(s.credits)} hrs)</span></label></div>`).join("")
+    : `<p class="muted">Nothing to drop: you aren't registered for anything yet.</p>`;
+  for (const el of document.querySelectorAll(".hours-drop")) el.onchange = () => {
+    cfg.dropOnMaxHoursError = [...document.querySelectorAll(".hours-drop:checked")].map(x => x.value);
+  };
+}
+
+// ---------- step 3: classes ----------
+async function lookup(i) {
+  const g = goals[i];
+  g.loading = true; g.lookupError = ""; renderGoals();
+  try { g.lookup = await api(`/api/course?term=${encodeURIComponent($("term").value)}&course=${encodeURIComponent(g.course)}`); g.course = g.lookup.keys.join(", "); }
+  catch (e) { g.lookup = null; g.lookupError = e.message; }
+  g.loading = false;
+  renderGoals();
+}
+
+function goalCard(g, i) {
+  const keys = g.lookup?.keys ?? [];
+  const mine = schedule.find(s => keys.includes(s.course));
+  const prefer = Object.fromEntries(Object.entries(g.prefer || {}).map(([k, v]) => [k.toLowerCase(), v]));
+  const others = g.others === false ? "never" : "1";
+  const instrRows = (g.lookup?.instructors ?? []).filter(x => x.name).map(x => {
+    const r = ratingOf(prefer[x.name.toLowerCase()]) ?? (others === "never" ? "never" : "1");
+    const isMine = mine && mine.instr.includes(x.name);
+    return `<tr class="${isMine ? "mine" : ""}"><td>${esc(x.name)}${isMine ? '<span class="tag">yours now</span>' : ""}</td><td class="muted">${x.sections}</td>
+      <td class="${x.open > 0 ? "ok" : "muted"}">${x.open}</td>
+      <td><select class="rate" data-i="${i}" data-name="${esc(x.name)}">${RATINGS.map(([v, l]) => `<option value="${v}" ${v === r ? "selected" : ""}>${l}</option>`).join("")}</select></td></tr>`;
+  }).join("");
+  const secRows = (g.lookup?.sections ?? []).map(s => `<tr class="${mine && mine.crn === s.crn ? "mine" : ""}"><td>${esc(s.course)}-${esc(s.sec)}${s.honors ? '<span class="tag">Honors</span>' : ""}</td>
+    <td class="muted">${esc(s.crn)}</td><td>${esc(s.instr) || "TBA"}</td><td class="muted">${esc(s.meets)}</td><td class="${s.open > 0 ? "ok" : "muted"}">${s.open}</td>
+    <td><label><input type="checkbox" class="skip" value="${esc(s.crn)}" ${skip.has(s.crn) ? "checked" : ""}> skip</label></td></tr>`).join("");
+  const replaceOpts = schedule.filter(s => !keys.includes(s.course)).map(s => `<option value="${esc(s.crn)}" ${g.replaces === s.crn ? "selected" : ""}>${esc(s.course)}-${esc(s.sec)} (CRN ${esc(s.crn)})</option>`).join("");
+  const out = !mine && g.replaces ? schedule.find(s => s.crn === g.replaces) : null;
+  // Same order-insensitive comparison as the bot: "MWF 9:10a-10:00a, T 2:20p-3:10p" as a set of day+time pieces.
+  const slotKey = m => m.split(", ").flatMap(p => { const [d, t] = p.split(" "); return [...d].map(c => c + t); }).sort().join();
+  const inSlot = out && out.meets !== "online/TBA" ? (g.lookup?.sections ?? []).filter(s => slotKey(s.meets) === slotKey(out.meets)) : [];
+  return `<div class="card">
+    <div class="card-head">
+      <b>#${i + 1}</b>
+      <input type="text" class="course" data-i="${i}" value="${esc(g.course)}" placeholder='Course, like "CHEM 107"' size="22">
+      <button class="small do-lookup" data-i="${i}">Look up</button>
+      <span class="prio">${i === 0 ? "goes first" : ""}</span>
+      <span class="spacer"></span>
+      <button class="small move" data-i="${i}" data-d="-1" ${i === 0 ? "disabled" : ""}>↑</button>
+      <button class="small move" data-i="${i}" data-d="1" ${i === goals.length - 1 ? "disabled" : ""}>↓</button>
+      <button class="small danger remove" data-i="${i}">Remove</button>
+    </div>
+    <p class="help" style="margin:4px 0 0">Cross-listed? Type both, like <code>ENGR 216, PHYS 216</code>.</p>
+    ${g.loading ? `<p class="muted">Looking up sections…</p>` : ""}
+    ${g.lookupError ? `<div class="banner err">${esc(g.lookupError)}</div>` : ""}
+    ${g.lookup ? `
+      <p>${mine ? `You're in <b>${esc(mine.course)}-${esc(mine.sec)}</b> with ${esc(mine.instr) || "TBA"}. The bot switches you only to a professor rated higher than yours.`
+        : `You aren't in this class yet. The bot adds you to the best-rated open section that fits.`}</p>
+      <table><tr><th>Professor</th><th>Sections</th><th>Open seats now</th><th>Your rating</th></tr>${instrRows || `<tr><td colspan="4" class="muted">No professors assigned yet.</td></tr>`}</table>
+      <div class="row"><label>Professors not listed here (new or "TBA"):
+        <select class="others" data-i="${i}"><option value="1" ${others === "1" ? "selected" : ""}>OK</option><option value="never" ${others === "never" ? "selected" : ""}>Never</option></select></label></div>
+      <details><summary>Sections (${g.lookup.sections.length}): tick any you never want</summary>
+        <table><tr><th>Section</th><th>CRN</th><th>Professor</th><th>Times</th><th>Open</th><th></th></tr>${secRows}</table></details>
+      <div class="row"><label>Lab that must go with it (leave empty if none) <input type="text" class="coreq" data-i="${i}" value="${esc(Array.isArray(g.coreq) ? g.coreq.join(", ") : g.coreq || "")}" placeholder="e.g. CHEM 117" size="14"></label></div>
+      ${mine ? "" : `<div class="row"><label>To make room, drop <select class="replaces" data-i="${i}"><option value="">nothing</option>${replaceOpts}</select></label>
+        <span class="muted">(only if the add works)</span></div>`}
+      ${out ? `<div class="row"><label><input type="checkbox" class="same-time" data-i="${i}" ${g.sameTime ? "checked" : ""}> Swap it in the same time slot: only take a section that meets exactly when ${esc(out.course)}-${esc(out.sec)} does (${esc(out.meets)})</label></div>
+        ${g.sameTime ? `<p class="help">${inSlot.length
+          ? `${inSlot.length} section${inSlot.length === 1 ? "" : "s"} at that time: ${inSlot.map(s => `${esc(s.course)}-${esc(s.sec)} ${esc(s.instr) || "TBA"} (${s.open} open)`).join(", ")}.`
+          : `<span class="warn">No ${esc(keys.join(" / "))} section meets at exactly that time, so the bot won't switch.</span>`}</p>` : ""}` : ""}
+      <div class="row">
+        <label><input type="checkbox" class="early" data-i="${i}" ${g.allowEarlier ? "checked" : ""}> Allow sections that start before ${esc($("early").value || "09:00")}</label>
+        <label><input type="checkbox" class="honors" data-i="${i}" ${g.honors ? "checked" : ""}> Allow Honors sections</label>
+      </div>` : ""}
+  </div>`;
+}
+
+function renderGoals() {
+  $("goals").innerHTML = goals.length ? goals.map(goalCard).join("") : `<p class="muted">No classes yet. Click "Add a class".</p>`;
+  const on = (cls, ev, fn) => document.querySelectorAll(`#goals .${cls}`).forEach(el => el.addEventListener(ev, () => fn(el, goals[+el.dataset.i])));
+  on("course", "change", (el, g) => { g.course = el.value; lookup(+el.dataset.i); });
+  document.querySelectorAll("#goals .course").forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") el.blur(); }));
+  on("do-lookup", "click", (el, g) => { g.course = document.querySelector(`.course[data-i="${el.dataset.i}"]`).value; lookup(+el.dataset.i); });
+  on("rate", "change", (el, g) => { g.prefer = { ...(g.prefer || {}) }; for (const k of Object.keys(g.prefer)) if (k.toLowerCase() === el.dataset.name.toLowerCase()) delete g.prefer[k]; g.prefer[el.dataset.name] = ratingValue(el.value); });
+  on("others", "change", (el, g) => { g.others = ratingValue(el.value); renderGoals(); });
+  on("coreq", "change", (el, g) => { g.coreq = el.value.trim(); });
+  on("replaces", "change", (el, g) => { g.replaces = el.value || undefined; renderGoals(); });
+  on("same-time", "change", (el, g) => { g.sameTime = el.checked; renderGoals(); });
+  on("early", "change", (el, g) => { g.allowEarlier = el.checked; });
+  on("honors", "change", (el, g) => { g.honors = el.checked; });
+  on("remove", "click", (el) => { if (confirm("Remove this class?")) { goals.splice(+el.dataset.i, 1); renderGoals(); } });
+  on("move", "click", (el) => { const i = +el.dataset.i, j = i + +el.dataset.d; [goals[i], goals[j]] = [goals[j], goals[i]]; renderGoals(); });
+  document.querySelectorAll("#goals .skip").forEach(el => el.addEventListener("change", () => { el.checked ? skip.add(el.value) : skip.delete(el.value); }));
+}
+$("add-goal").onclick = () => {
+  goals.push({ course: "", prefer: {}, others: 1 });
+  renderGoals();
+  const inputs = document.querySelectorAll("#goals .course");
+  inputs[inputs.length - 1]?.focus();
+};
+$("term").onchange = termChanged;
+
+// ---------- step 4: alerts ----------
+$("ntfy-gen").onclick = () => {
+  const a = new Uint8Array(9); crypto.getRandomValues(a);
+  $("ntfy").value = "aggiereg-" + [...a].map(b => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+};
+$("ntfy-test").onclick = async () => {
+  $("ntfy-msg").textContent = "sending…"; $("ntfy-msg").className = "muted";
+  try { await api("/api/test-alert", { topic: $("ntfy").value.trim() }); $("ntfy-msg").textContent = "Sent. Did your phone get it?"; $("ntfy-msg").className = "ok"; }
+  catch (e) { $("ntfy-msg").textContent = e.message; $("ntfy-msg").className = "err"; }
+};
+
+// ---------- save ----------
+function collect() {
+  const when = document.querySelector("input[name=when]:checked")?.value;
+  let startAt = null;
+  if (when === "at") {
+    if (!$("start-at").value) throw new Error("Enter when your registration opens, or choose \"Start right away\".");
+    startAt = new Date($("start-at").value).toISOString();
+  }
+  const shown = new Set(goals.flatMap(g => g.lookup?.sections.map(s => s.crn) ?? []));
+  const keptSkips = (cfg.excludeCrns || []).filter(c => !shown.has(c));
+  const out = goals.map((g, i) => {
+    if (!String(g.course || "").trim()) throw new Error(`Class #${i + 1}: type a course, like "CHEM 107", or remove it.`);
+    const prefer = {};
+    // Every listed professor gets the rating shown; untouched ones follow the "not listed" choice.
+    for (const x of g.lookup?.instructors ?? []) if (x.name) {
+      const sel = document.querySelector(`.rate[data-i="${i}"][data-name="${CSS.escape(x.name)}"]`);
+      if (sel) prefer[x.name] = ratingValue(sel.value);
+    }
+    if (!g.lookup) Object.assign(prefer, g.prefer || {});
+    const goal = { course: String(g.course).split(",").map(s => s.trim()).filter(Boolean), prefer, others: g.others === false ? false : 1 };
+    if (goal.course.length === 1) goal.course = goal.course[0];
+    if (g.coreq && String(g.coreq).trim()) goal.coreq = String(g.coreq).trim();
+    if (g.replaces) goal.replaces = g.replaces;
+    if (g.replaces && g.sameTime) goal.sameTime = true;
+    if (g.allowEarlier) goal.allowEarlier = true;
+    if (g.honors) goal.honors = true;
+    return goal;
+  });
+  if (!out.length) throw new Error("Add at least one class in step 3.");
+  return {
+    ...cfg,
+    term: $("term").value, startAt, ntfyTopic: $("ntfy").value.trim(),
+    bufferMin: Number($("buffer").value), earlyBefore: $("early").value || "09:00", pollSec: Number($("poll").value),
+    excludeCrns: [...new Set([...keptSkips, ...skip])].filter(c => shown.has(c) || keptSkips.includes(c)),
+    dropOnMaxHoursError: (cfg.dropOnMaxHoursError || []).filter(c => schedule.some(s => s.crn === c)),
+    goals: out,
+  };
+}
+$("save").onclick = async () => {
+  const msg = $("save-msg");
+  if (!loaded) { msg.className = "warn"; msg.textContent = "Sign in first (step 1)."; return; }
+  let body;
+  try { body = collect(); } catch (e) { msg.className = "err"; msg.textContent = e.message; return; }
+  msg.className = "muted"; msg.textContent = "Checking with Schedule Builder…";
+  $("save").disabled = true;
+  try {
+    await api("/api/config", body);
+    cfg = body;
+    msg.className = "ok";
+    msg.innerHTML = `Saved. The bot is using it now. <a href="/" style="color:var(--accent)">Open the dashboard</a> to watch it.`;
+  } catch (e) { msg.className = "err"; msg.textContent = e.message; }
+  $("save").disabled = false;
+};
+window.addEventListener("beforeunload", e => { if ($("save").disabled) e.preventDefault(); });
+
+pollState();
+setInterval(pollState, 2000);
+</script>
+</body>
+</html>

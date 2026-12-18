@@ -1,0 +1,20 @@
+{
+  "name": "aggie-reg-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Seat watcher and auto-registration for Aggie Schedule Builder (collegescheduler.com)",
+  "type": "module",
+  "scripts": {
+    "start": "bun bot.ts",
+    "dry": "bun bot.ts --dry",
+    "check": "tsc --noEmit",
+    "build:win": "bun build bot.ts --compile --minify --target=bun-windows-x64-baseline --outfile dist/AggieRegBot.exe",
+    "build:mac": "bun build bot.ts --compile --minify --target=bun-darwin-arm64 --outfile dist/AggieRegBot-mac",
+    "build:linux": "bun build bot.ts --compile --minify --target=bun-linux-x64-baseline --outfile dist/AggieRegBot-linux",
+    "build": "bun run build:win && bun run build:mac && bun run build:linux"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5"
+  }
+}
