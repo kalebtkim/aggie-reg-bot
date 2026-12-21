@@ -10,6 +10,14 @@ web page the program opens; there are no files to edit.
 > Use at your own risk. Automated registration may go against university rules, and you are responsible for
 > every request it sends on your account.
 
+## Screenshots
+
+<img src="docs/img/dashboard.png" alt="Aggie Reg Bot dashboard" width="780">
+
+<img src="docs/img/setup-goal1.png" alt="Setup: class goal with professor ratings" width="780">
+
+<img src="docs/img/setup-term.png" alt="Setup: semester, start time and current schedule" width="780">
+
 ## How it works
 
 - `AggieRegBot.exe` runs a local web server (`http://127.0.0.1:8390`) with a **Setup** page and a **Dashboard**.
