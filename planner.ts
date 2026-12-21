@@ -143,7 +143,7 @@ export function createPlanner(o: { goals: Goal[]; bufferMin: number; earlyBefore
     const base = c ? rate(g, c) ?? -Infinity : -Infinity;
     const cands = [...live.values()]
       .filter(s => inGoal(g, s) && s.crn !== c?.crn && s.open > 0 && eligible(g, s) && rate(g, s)! > base
-        && (!c || g.allowEarlier || early(s) <= early(c)) && inSlot(g, s, out) && fitsAll(s, rest))
+        && (g.allowEarlier || early(s) <= (c ? early(c) : 0)) && inSlot(g, s, out) && fitsAll(s, rest))
       .sort((x, y) => rate(g, y)! - rate(g, x)! || early(x) - early(y) || (c ? sameMeets(y, c) - sameMeets(x, c) : 0) || y.open - x.open);
     for (const s of cands) {
       // Co-requisite: keep the enrolled one when it still fits, else the open section that fits with the fewest early meetings.

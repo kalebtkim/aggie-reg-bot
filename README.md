@@ -51,6 +51,7 @@ Requires [Bun](https://bun.sh).
 | `bun bot.ts --reg 12345,23456 34567` | Adds CRNs 12345 and 23456, dropping 34567 only if both adds succeed |
 | `bun bot.ts --config dir/config.json` | Uses another config; its log and browser profile live next to it |
 | `bun run check` | Type-checks |
+| `bun test` | Runs planner and config tests |
 | `bun run build` | Builds `dist/AggieRegBot.exe`, `dist/AggieRegBot-mac` (Apple Silicon), `dist/AggieRegBot-linux` |
 
 The guide PDF is printed from `docs/guide.html` (screenshots in `docs/img/`) with any Chromium browser:

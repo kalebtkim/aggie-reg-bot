@@ -8,6 +8,7 @@
     "start": "bun bot.ts",
     "dry": "bun bot.ts --dry",
     "check": "tsc --noEmit",
+    "test": "bun test",
     "build:win": "bun build bot.ts --compile --minify --target=bun-windows-x64-baseline --outfile dist/AggieRegBot.exe",
     "build:mac": "bun build bot.ts --compile --minify --target=bun-darwin-arm64 --outfile dist/AggieRegBot-mac",
     "build:linux": "bun build bot.ts --compile --minify --target=bun-linux-x64-baseline --outfile dist/AggieRegBot-linux",
