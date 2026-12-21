@@ -5,7 +5,8 @@ professor, a class that was full, a time that fits. It sends the same add/drop r
 Register button, with conditional drops (nothing is dropped unless every add in that request succeeds).
 
 **Users:** download `AggieRegBot.exe` and follow `Aggie Reg Bot - Setup Guide.pdf`. Everything is set up in a
-web page the program opens; there are no files to edit.
+web page the program opens; there are no files to edit. Common questions (automatic registration, sections,
+the sign-in browser window, alerts, troubleshooting) are answered in the [FAQ](FAQ.md).
 
 > Use at your own risk. Automated registration may go against university rules, and you are responsible for
 > every request it sends on your account.
